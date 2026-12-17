@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>생명공학 연구원: 바이오산업 연구직 비율 탐구</title>
+  <style>
+    /* 기본 디자인 토큰 및 리셋 */
+    :root {
+      --bg-page: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --primary: #1e3a5f;
+      --primary-light: #e8eef5;
+      --accent: #0d9488;
+      --accent-light: #e6f7f5;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+      --radius-card: 14px;
+      --shadow-card: 0 2px 8px rgba(30, 58, 95, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    section {
+      margin-top: 28px;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .card {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 1. 머리말 */
+    .header-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      padding: 24px 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .summary-line {
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      word-break: keep-all;
+    }
+
+    .question-box {
+      background-color: var(--bg-page);
+      border-left: 4px solid var(--accent);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary);
+      word-break: keep-all;
+    }
+
+    .question-label {
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    /* 2. 핵심 수치 카드 3개 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    .kpi-card.highlight {
+      border-color: var(--accent);
+      background-color: var(--accent-light);
+    }
+
+    .kpi-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 2.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-card.highlight .kpi-value {
+      color: var(--accent);
+    }
+
+    .kpi-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    /* 3. 그래프 섹션 */
+    .chart-card {
+      position: relative;
+      padding: 20px 16px 16px;
+    }
+
+    .chart-guide {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .axis-line {
+      stroke: var(--primary);
+      stroke-width: 1.5;
+    }
+
+    .grid-line {
+      stroke: var(--border-color);
+      stroke-width: 1;
+      stroke-dasharray: 4 4;
+    }
+
+    .axis-text {
+      fill: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .axis-title {
+      fill: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .line-path {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .point-dot {
+      fill: #ffffff;
+      stroke: var(--accent);
+      stroke-width: 3;
+      transition: r 0.15s ease, fill 0.15s ease;
+    }
+
+    .point-group.active .point-dot {
+      fill: var(--accent);
+      stroke: var(--primary);
+      stroke-width: 3;
+    }
+
+    .point-halo {
+      fill: var(--accent);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .point-group.active .point-halo {
+      opacity: 0.18;
+    }
+
+    .point-hit {
+      fill: transparent;
+      cursor: pointer;
+    }
+
+    .point-group:focus {
+      outline: none;
+    }
+
+    .point-group:focus .point-halo {
+      opacity: 0.25;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -115%);
+      transition: opacity 0.15s ease;
+      box-shadow: 0 4px 14px rgba(30, 58, 95, 0.22);
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    .tooltip-year {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #99f6e4;
+      margin-bottom: 2px;
+    }
+
+    /* 4. 상호작용 섹션 */
+    .interactive-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      padding: 20px;
+    }
+
+    .slider-box {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .slider-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .slider-current-year {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .year-slider {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .output-card {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .output-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .output-year-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .output-diff-badge {
+      display: inline-block;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .output-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .output-item {
+      background-color: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .output-item-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .output-item-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .output-item-value.accent {
+      color: var(--accent);
+    }
+
+    .output-item-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 5. 알게 된 점과 나의 계획 */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .info-card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-accent {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .bullet-list {
+      padding-left: 18px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      word-break: keep-all;
+    }
+
+    .bullet-list li + li {
+      margin-top: 8px;
+    }
+
+    .plan-text {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      word-break: keep-all;
+    }
+
+    /* 6. 데이터 출처와 한계 */
+    .footer-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .footer-heading {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .footer-block + .footer-block {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* 반응형 브레이크포인트 (태블릿 및 PC) */
+    @media (min-width: 640px) {
+      .container {
+        padding: 36px 24px 64px;
+      }
+
+      .page-title {
+        font-size: 2rem;
+      }
+
+      .output-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .two-col-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 768px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .header-card {
+        padding: 30px 28px;
+      }
+
+      .chart-card {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- 1. 머리말 -->
+    <header class="header-card">
+      <div class="badge">진로 데이터 탐구 · 생명공학 연구원</div>
+      <h1 class="page-title">생명공학 연구원: 바이오산업 연구직 비율 탐구</h1>
+      <p id="summary-line" class="summary-line"></p>
+      <div class="question-box">
+        <span class="question-label">탐구 질문</span>
+        <span>바이오산업 종사자 중 연구직의 비율은 해마다 어떻게 변했을까?</span>
+      </div>
+    </header>
+
+    <!-- 2. 핵심 수치 카드 3개 -->
+    <section aria-label="핵심 수치 요약">
+      <h2 class="section-title">핵심 수치 한눈에 보기</h2>
+      <div class="kpi-grid">
+        <article class="kpi-card highlight">
+          <div id="kpi-latest-label" class="kpi-label"></div>
+          <div id="kpi-latest-value" class="kpi-value num"></div>
+          <div id="kpi-latest-sub" class="kpi-sub num"></div>
+        </article>
+        <article class="kpi-card">
+          <div id="kpi-change-label" class="kpi-label"></div>
+          <div id="kpi-change-value" class="kpi-value num"></div>
+          <div id="kpi-change-sub" class="kpi-sub num"></div>
+        </article>
+        <article class="kpi-card">
+          <div class="kpi-label">전년보다 가장 크게 늘어난 해</div>
+          <div id="kpi-maxinc-value" class="kpi-value num"></div>
+          <div id="kpi-maxinc-sub" class="kpi-sub num"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. 그래프 섹션 -->
+    <section aria-label="연도별 연구직 비율 그래프">
+      <h2 class="section-title">연도별 바이오산업 연구직 비율 변화</h2>
+      <div class="card chart-card">
+        <p class="chart-guide">각 연도의 점에 마우스를 올리거나 누르면 자세한 수치가 나타납니다.</p>
+        <div id="chart-wrap" class="chart-wrap">
+          <svg id="ratio-chart" class="chart-svg" viewBox="0 0 760 360" role="img" aria-label="연도별 바이오산업 연구직 비율 꺾은선그래프"></svg>
+          <div id="chart-tooltip" class="chart-tooltip" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 상호작용 섹션 (입력 -> 출력) -->
+    <section aria-label="연도별 수치 살펴보기">
+      <h2 class="section-title">연도별 수치 살펴보기</h2>
+      <div class="interactive-card">
+        <div class="slider-box">
+          <div class="slider-header">
+            <label for="year-slider" class="slider-label">연도 선택 슬라이더</label>
+            <span id="slider-current-year" class="slider-current-year num"></span>
+          </div>
+          <input id="year-slider" class="year-slider" type="range" step="1" aria-label="연도 선택">
+          <div class="slider-ticks num">
+            <span id="slider-min-label"></span>
+            <span id="slider-max-label"></span>
+          </div>
+        </div>
+
+        <div class="output-card">
+          <div class="output-top">
+            <div id="output-year-title" class="output-year-title num"></div>
+            <div id="output-diff-badge" class="output-diff-badge num"></div>
+          </div>
+          <div class="output-grid">
+            <div class="output-item">
+              <div class="output-item-label">연구직 비율</div>
+              <div id="output-ratio" class="output-item-value accent num"></div>
+              <div class="output-item-sub">연구직 수 ÷ 전체 종사자 수 × 100</div>
+            </div>
+            <div class="output-item">
+              <div class="output-item-label">전년 대비 변화량</div>
+              <div id="output-diff" class="output-item-value num"></div>
+              <div id="output-diff-sub" class="output-item-sub"></div>
+            </div>
+            <div class="output-item">
+              <div class="output-item-label">연구직 수 / 전체 종사자 수</div>
+              <div id="output-headcount" class="output-item-value num"></div>
+              <div id="output-headcount-sub" class="output-item-sub num"></div>
+            </div>
+            <div class="output-item">
+              <div class="output-item-label">연구직 중 석사·박사 비율</div>
+              <div id="output-grad" class="output-item-value num"></div>
+              <div id="output-companies" class="output-item-sub num"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 알게 된 점과 나의 계획 -->
+    <section aria-label="알게 된 점과 나의 계획">
+      <h2 class="section-title">알게 된 점과 나의 계획</h2>
+      <div class="two-col-grid">
+        <article class="card">
+          <h3 class="info-card-title"><span class="dot-accent"></span>알게 된 점</h3>
+          <ul class="bullet-list">
+            <li id="insight-range"></li>
+            <li id="insight-grad"></li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3 class="info-card-title"><span class="dot-accent"></span>나의 계획</h3>
+          <p class="plan-text">
+            생명공학 연구원이 되기 위해 대학에서 전공 기초를 다지고, 석사 이상 대학원 진학도 함께 준비하겠다.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. 데이터 출처와 한계 -->
+    <section aria-label="데이터 출처와 한계">
+      <h2 class="section-title">데이터 출처와 한계</h2>
+      <footer class="footer-card">
+        <div class="footer-block">
+          <div class="footer-heading">데이터 출처</div>
+          <p id="source-text"></p>
+        </div>
+        <div class="footer-block">
+          <div class="footer-heading">데이터의 한계</div>
+          <ul class="bullet-list">
+            <li>전국 전체 합계라 지역별·업종별 변화는 알 수 없다.</li>
+            <li id="limit-companies"></li>
+            <li>연봉·전공·채용 조건은 이 자료에 없다.</li>
+          </ul>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    // 원본 데이터 (유일한 데이터 소스)
+    const RAW_DATA = [
+      { year: 2016, companies: 980, total: 41559, research: 13151, phd: 1854, master: 6065 },
+      { year: 2017, companies: 984, total: 44895, research: 14143, phd: 2014, master: 6426 },
+      { year: 2018, companies: 993, total: 46488, research: 14532, phd: 2354, master: 6669 },
+      { year: 2019, companies: 1003, total: 48683, research: 15333, phd: 2438, master: 6893 },
+      { year: 2020, companies: 1027, total: 52297, research: 16733, phd: 2599, master: 7218 },
+      { year: 2021, companies: 1055, total: 56718, research: 17910, phd: 2864, master: 7803 },
+      { year: 2022, companies: 1089, total: 61144, research: 19334, phd: 3198, master: 8560 },
+      { year: 2023, companies: 1168, total: 64871, research: 19432, phd: 2315, master: 7503 },
+      { year: 2024, companies: 1251, total: 66860, research: 20282, phd: 2698, master: 8339 },
+      { year: 2025, companies: 1343, total: 68133, research: 21148, phd: 2900, master: 9041 }
+    ];
+
+    (function initPage() {
+      // 숫자 포맷 유틸리티
+      const fmtInt = (n) => n.toLocaleString("ko-KR");
+      const fmtFixed1 = (n) => n.toFixed(1);
+      const fmtSignedDiff = (n) => {
+        const rounded = Number(n.toFixed(1));
+        if (rounded > 0) return "+" + rounded.toFixed(1) + "%p";
+        if (rounded < 0) return rounded.toFixed(1) + "%p";
+        return "0.0%p";
+      };
+
+      // 파생 지표 계산
+      const DATA = RAW_DATA.map((row, idx) => {
+        const ratio = (row.research / row.total) * 100;
+        const prevRatio = idx > 0 ? (RAW_DATA[idx - 1].research / RAW_DATA[idx - 1].total) * 100 : null;
+        const diff = prevRatio !== null ? ratio - prevRatio : null;
+        const gradCount = row.phd + row.master;
+        const gradRatio = (gradCount / row.research) * 100;
+        return {
+          ...row,
+          ratio,
+          diff,
+          gradCount,
+          gradRatio
+        };
+      });
+
+      const first = DATA[0];
+      const last = DATA[DATA.length - 1];
+      const totalChange = last.ratio - first.ratio;
+
+      // 전년 대비 가장 크게 늘어난 해 찾기
+      const maxIncRow = DATA.slice(1).reduce((best, cur) => (cur.diff > best.diff ? cur : best), DATA[1]);
+
+      // 연구직 비율 최소/최대값
+      const minRatio = Math.min(...DATA.map((d) => d.ratio));
+      const maxRatio = Math.max(...DATA.map((d) => d.ratio));
+
+      // 1. 머리말 핵심 결과 문장 채우기
+      const changeDirection = totalChange < 0 ? "줄었다" : totalChange > 0 ? "늘었다" : "같았다";
+      document.getElementById("summary-line").textContent =
+        "연구직 수는 " + fmtInt(first.research) + "명에서 " + fmtInt(last.research) +
+        "명으로 늘었지만, 연구직 비율은 " + fmtFixed1(first.ratio) + "%에서 " +
+        fmtFixed1(last.ratio) + "%로 " + fmtFixed1(Math.abs(totalChange)) + "%p " + changeDirection + ".";
+
+      // 2. 핵심 수치 카드 3개 채우기
+      document.getElementById("kpi-latest-label").textContent = last.year + "년 연구직 비율";
+      document.getElementById("kpi-latest-value").textContent = fmtFixed1(last.ratio) + "%";
+      document.getElementById("kpi-latest-sub").textContent =
+        "연구직 " + fmtInt(last.research) + "명 / 전체 종사자 " + fmtInt(last.total) + "명";
+
+      document.getElementById("kpi-change-label").textContent = first.year + "→" + last.year + "년 변화 폭";
+      document.getElementById("kpi-change-value").textContent = fmtSignedDiff(totalChange);
+      document.getElementById("kpi-change-sub").textContent =
+        first.year + "년 " + fmtFixed1(first.ratio) + "% → " + last.year + "년 " + fmtFixed1(last.ratio) + "%";
+
+      document.getElementById("kpi-maxinc-value").textContent = maxIncRow.year + "년";
+      document.getElementById("kpi-maxinc-sub").textContent =
+        "전년 대비 " + fmtSignedDiff(maxIncRow.diff) + " 상승";
+
+      // 5. 알게 된 점 채우기
+      document.getElementById("insight-range").textContent =
+        "연구직 수와 종사자 수가 함께 늘었고, 연구직 비율은 해마다 " +
+        fmtFixed1(minRatio) + "~" + fmtFixed1(maxRatio) + "% 사이였다.";
+      document.getElementById("insight-grad").textContent =
+        last.year + "년 연구직 중 석사·박사는 " + fmtFixed1(last.gradRatio) + "%였다.";
+
+      // 6. 데이터 출처와 한계 채우기
+      document.getElementById("source-text").textContent =
+        "산업통상부 국내바이오산업실태조사 「바이오산업 인력 현황」(KOSIS), " +
+        first.year + "~" + last.year + "년, 전체 소계. 연구직 비율 = 연구직 수 ÷ 종사자 수 × 100";
+      document.getElementById("limit-companies").textContent =
+        "조사한 기업 수가 해마다 달라(" + fmtInt(first.companies) + "개 → " + fmtInt(last.companies) +
+        "개) 변화의 일부는 조사 범위가 바뀐 영향일 수 있다.";
+
+      // 3. 순수 SVG 꺾은선그래프 그리기
+      const svg = document.getElementById("ratio-chart");
+      const chartWrap = document.getElementById("chart-wrap");
+      const tooltip = document.getElementById("chart-tooltip");
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const width = 760;
+      const height = 360;
+      const margin = { top: 34, right: 32, bottom: 58, left: 68 };
+      const plotW = width - margin.left - margin.right;
+      const plotH = height - margin.top - margin.bottom;
+
+      const yMin = 0;
+      const yMax = 40;
+      const yTicks = [0, 10, 20, 30, 40];
+
+      const xScale = (idx) => margin.left + (idx / (DATA.length - 1)) * plotW;
+      const yScale = (val) => margin.top + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
+
+      const createSvgEl = (tag, attrs) => {
+        const el = document.createElementNS(SVG_NS, tag);
+        Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k]));
+        return el;
+      };
+
+      // 가로 눈금선 및 Y축 라벨 (0% ~ 40%)
+      yTicks.forEach((tick) => {
+        const y = yScale(tick);
+        svg.appendChild(createSvgEl("line", {
+          x1: margin.left,
+          y1: y,
+          x2: width - margin.right,
+          y2: y,
+          class: tick === 0 ? "axis-line" : "grid-line"
+        }));
+
+        const label = createSvgEl("text", {
+          x: margin.left - 12,
+          y: y + 4,
+          "text-anchor": "end",
+          class: "axis-text"
+        });
+        label.textContent = tick + "%";
+        svg.appendChild(label);
+      });
+
+      // Y축 세로선
+      svg.appendChild(createSvgEl("line", {
+        x1: margin.left,
+        y1: margin.top,
+        x2: margin.left,
+        y2: margin.top + plotH,
+        class: "axis-line"
+      }));
+
+      // 축 제목 (세로축 / 가로축)
+      const yTitle = createSvgEl("text", {
+        x: margin.left - 12,
+        y: margin.top - 14,
+        "text-anchor": "start",
+        class: "axis-title"
+      });
+      yTitle.textContent = "연구직 비율 (%)";
+      svg.appendChild(yTitle);
+
+      const xTitle = createSvgEl("text", {
+        x: margin.left + plotW / 2,
+        y: height - 10,
+        "text-anchor": "middle",
+        class: "axis-title"
+      });
+      xTitle.textContent = "연도 (년)";
+      svg.appendChild(xTitle);
+
+      // 꺾은선 경로 생성
+      const pathD = DATA.map((d, i) => (i === 0 ? "M" : "L") + xScale(i).toFixed(1) + "," + yScale(d.ratio).toFixed(1)).join(" ");
+      svg.appendChild(createSvgEl("path", {
+        d: pathD,
+        class: "line-path"
+      }));
+
+      // 각 연도 X축 라벨 및 데이터 점 생성
+      const pointGroups = [];
+
+      DATA.forEach((d, idx) => {
+        const cx = xScale(idx);
+        const cy = yScale(d.ratio);
+
+        // X축 연도 눈금 텍스트
+        const xLabel = createSvgEl("text", {
+          x: cx,
+          y: margin.top + plotH + 22,
+          "text-anchor": "middle",
+          class: "axis-text"
+        });
+        xLabel.textContent = String(d.year);
+        svg.appendChild(xLabel);
+
+        // 점 그룹
+        const g = createSvgEl("g", {
+          class: "point-group",
+          tabindex: "0",
+          role: "button",
+          "aria-label": d.year + "년 연구직 비율 " + fmtFixed1(d.ratio) + "%"
+        });
+
+        const halo = createSvgEl("circle", {
+          cx,
+          cy,
+          r: 13,
+          class: "point-halo"
+        });
+
+        const dot = createSvgEl("circle", {
+          cx,
+          cy,
+          r: 5.5,
+          class: "point-dot"
+        });
+
+        // 터치 및 클릭이 쉽도록 넉넉한 투명 히트 영역
+        const hit = createSvgEl("circle", {
+          cx,
+          cy,
+          r: 20,
+          class: "point-hit"
+        });
+
+        g.appendChild(halo);
+        g.appendChild(dot);
+        g.appendChild(hit);
+        svg.appendChild(g);
+        pointGroups.push({ g, cx, cy, data: d });
+      });
+
+      // 4. 슬라이더 및 출력 카드 요소 참조
+      const slider = document.getElementById("year-slider");
+      slider.min = String(first.year);
+      slider.max = String(last.year);
+      slider.value = String(last.year);
+      document.getElementById("slider-min-label").textContent = first.year + "년";
+      document.getElementById("slider-max-label").textContent = last.year + "년";
+
+      // 툴팁 표시 함수
+      function showTooltip(item) {
+        const d = item.data;
+        const diffText = d.diff === null ? "기준 연도" : "전년 대비 " + fmtSignedDiff(d.diff);
+        tooltip.innerHTML =
+          '<div class="tooltip-year">' + d.year + "년</div>" +
+          "<div>연구직 비율: <strong>" + fmtFixed1(d.ratio) + "%</strong> (" + diffText + ")</div>" +
+          "<div>연구직 " + fmtInt(d.research) + "명 / 전체 " + fmtInt(d.total) + "명</div>";
+
+        // SVG 좌표를 현재 렌더링된 비율(%)로 변환해 위치 지정
+        let leftPct = (item.cx / width) * 100;
+        const topPct = (item.cy / height) * 100;
+
+        // 양 끝에서 툴팁이 잘리지 않도록 보정
+        if (leftPct < 18) leftPct = 18;
+        if (leftPct > 82) leftPct = 82;
+
+        tooltip.style.left = leftPct + "%";
+        tooltip.style.top = topPct + "%";
+        tooltip.classList.add("visible");
+      }
+
+      function hideTooltip() {
+        tooltip.classList.remove("visible");
+      }
+
+      // 선택 연도 동기화 함수 (그래프 강조 + 슬라이더 + 출력 카드)
+      function selectYear(year, shouldShowTooltip) {
+        const idx = DATA.findIndex((d) => d.year === year);
+        if (idx === -1) return;
+        const d = DATA[idx];
+
+        // 슬라이더 값 동기화
+        slider.value = String(d.year);
+        document.getElementById("slider-current-year").textContent = d.year + "년";
+
+        // 출력 카드 업데이트
+        document.getElementById("output-year-title").textContent = d.year + "년 데이터";
+        document.getElementById("output-ratio").textContent = fmtFixed1(d.ratio) + "%";
+
+        if (d.diff === null) {
+          document.getElementById("output-diff-badge").textContent = "기준 연도 (전년 자료 없음)";
+          document.getElementById("output-diff").textContent = "기준 연도";
+          document.getElementById("output-diff-sub").textContent = "전년 자료 없음";
+        } else {
+          const prevYear = DATA[idx - 1].year;
+          const diffStr = fmtSignedDiff(d.diff);
+          document.getElementById("output-diff-badge").textContent = "전년 대비 " + diffStr;
+          document.getElementById("output-diff").textContent = diffStr;
+          document.getElementById("output-diff-sub").textContent =
+            prevYear + "년(" + fmtFixed1(DATA[idx - 1].ratio) + "%) 대비 변화";
+        }
+
+        document.getElementById("output-headcount").textContent = fmtInt(d.research) + "명";
+        document.getElementById("output-headcount-sub").textContent =
+          "전체 종사자 " + fmtInt(d.total) + "명 중";
+
+        document.getElementById("output-grad").textContent = fmtFixed1(d.gradRatio) + "%";
+        document.getElementById("output-companies").textContent =
+          "석사·박사 " + fmtInt(d.gradCount) + "명 · 조사 기업 " + fmtInt(d.companies) + "개";
+
+        // 그래프 활성 점 갱신
+        pointGroups.forEach((item, i) => {
+          if (i === idx) {
+            item.g.classList.add("active");
+            if (shouldShowTooltip) showTooltip(item);
+          } else {
+            item.g.classList.remove("active");
+          }
+        });
+      }
+
+      // 그래프 점 이벤트 연결 (마우스, 터치, 클릭, 키보드 포커스)
+      pointGroups.forEach((item) => {
+        item.g.addEventListener("mouseenter", () => {
+          selectYear(item.data.year, true);
+        });
+        item.g.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectYear(item.data.year, true);
+        });
+        item.g.addEventListener("touchstart", (e) => {
+          e.stopPropagation();
+          selectYear(item.data.year, true);
+        }, { passive: true });
+        item.g.addEventListener("focus", () => {
+          selectYear(item.data.year, true);
+        });
+      });
+
+      // 그래프 영역 밖으로 마우스가 나가거나 바깥을 클릭하면 툴팁 숨김
+      chartWrap.addEventListener("mouseleave", hideTooltip);
+      document.addEventListener("click", (e) => {
+        if (!chartWrap.contains(e.target)) hideTooltip();
+      });
+
+      // 슬라이더 입력 이벤트
+      slider.addEventListener("input", (e) => {
+        const selectedYear = Number(e.target.value);
+        selectYear(selectedYear, false);
+      });
+
+      // 초기 상태: 마지막 해(2025년) 선택
+      selectYear(last.year, false);
+    })();
+  </script>
+</body>
+</html>
